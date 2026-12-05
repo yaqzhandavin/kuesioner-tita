@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuesioner Penelitian - Orang Tua Atlet SOIna</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#5f6b85;--pr:#2f5bd8;--bd:#d9deea;--er:#c62828;--ok:#e8eefc}
+@media(prefers-color-scheme:dark){:root{--bg:#12151d;--card:#1b2030;--tx:#e8ebf4;--mu:#9aa5c0;--pr:#7a9bff;--bd:#2f3750;--er:#ff8a80;--ok:#26305a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:16px}
+h1{font-size:1.15rem;margin:0 0 8px}h2{font-size:1.1rem;margin:0 0 4px}
+.draf{background:#fff3cd;color:#664d03;border-radius:8px;padding:8px 12px;font-size:.9rem;margin-bottom:12px}
+.mu,.h{color:var(--mu);font-size:.9rem}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:6px}.bar i{display:block;height:100%;background:var(--pr);transition:width .3s}
+.q{padding:14px 0;border-top:1px solid var(--bd)}.q.err{border-left:3px solid var(--er);padding-left:10px}
+.l{display:block;font-weight:600;margin-bottom:6px}.l i{font-weight:400;color:var(--mu)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.o{cursor:pointer}.o input{position:absolute;opacity:0}
+.o span{display:inline-block;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;font-size:.92rem}
+.o input:checked+span{background:var(--pr);border-color:var(--pr);color:#fff}
+.o input:focus-visible+span{outline:2px solid var(--pr);outline-offset:2px}
+input[type=text],input[type=number],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.msg{color:var(--er);font-size:.88rem;margin-top:4px}
+.nav{display:flex;justify-content:space-between;gap:8px}
+button{font:inherit;padding:10px 18px;border-radius:8px;border:1px solid var(--pr);background:var(--pr);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--pr)}
+</style>
+</head>
+<body>
+<main>
+<div class="card" id="head">
+  <div class="draf">Draf untuk telaah pembimbing - belum untuk pengumpulan data.</div>
+  <h1>Peran Family Resilience sebagai Mediator dalam Hubungan antara Parental Self-Efficacy dan Psychological Well-Being pada Orang Tua Atlet dengan Disabilitas Intelektual di Special Olympics Indonesia</h1>
+  <div class="mu">Silakan membaca lembar informasi penelitian dan memberikan persetujuan (Lampiran 1) sebelum melanjutkan. Apabila tidak bersedia, pengisian diakhiri. Tidak perlu mencantumkan nama atau identitas anak.</div>
+</div>
+<div class="bar"><i id="pb"></i></div><div class="mu" id="pt" style="margin-bottom:8px"></div>
+<div class="card" id="page"></div>
+</main>
+<script>
+// Isi dengan URL Web App Google Apps Script (lihat README). Kosong = data tidak dikirim, hanya bisa diunduh.
+const ENDPOINT = "";
+
+const PWB_ITEMS = [
+  "Saya menyukai kepribadian yang ada pada diri sendiri.",
+  "Ketika melihat perjalanan hidup, saya merasa puas karena semuanya berjalan dengan baik",
+  "Beberapa orang menjalani hidup tanpa tujuan, tetapi saya bukan bagian dari mereka.",
+  "Tuntutan kehidupan sehari-hari sering membuat saya tertekan.",
+  "Dalam banyak hal, saya merasa kecewa dengan pencapaian dalam hidup.",
+  "Saya mengalami kesulitan menjaga hubungan dekat dengan orang lain sehingga membuat frustrasi.",
+  "Saya menjalani hidup sehari-hari tanpa terlalu memikirkan masa depan.",
+  "Secara umum, saya dapat mengendalikan situasi di tempat tinggal",
+  "Saya pandai mengelola tanggung jawab dalam kehidupan sehari-hari",
+  "Saya merasa sudah melakukan semua yang perlu saya lakukan",
+  "Bagi saya, hidup adalah proses pembelajaran, perubahan, dan pertumbuhan yang berkelanjutan",
+  "Saya pikir, penting untuk memiliki pengalaman baru yang menantang cara berpikir tentang diri sendiri dan dunia",
+  "Orang-orang menggambarkan saya sebagai orang yang suka memberi dan berbagi waktu dengan orang lain.",
+  "Saya sudah lama menyerah untuk mencoba membuat perubahan besar dalam hidup.",
+  "Saya cenderung mudah terpengaruh dengan orang yang berpendapat kuat.",
+  "Saya belum pernah menjalani hubungan yang hangat dan memberikan kepercayaan penuh pada orang lain.",
+  "Saya percaya pada pendapat diri sendiri, meskipun berbeda dengan orang lain.",
+  "Saya menilai diri sendiri berdasarkan nilai pribadi, bukan nilai-nilai yang dianggap penting orang lain."
+];
+
+const PSE_ITEMS = [
+  "Saya cukup mampu menerapkan disiplin kepada anak saya.",
+  "Saya mengalami kesulitan menentukan aturan yang tepat bagi anak saya.",
+  "Anak saya tampaknya tidak pernah mendengarkan saya ketika saya memintanya melakukan sesuatu.",
+  "Saya lebih banyak mengalami kesulitan dalam menerapkan disiplin dibandingkan aspek pengasuhan lainnya.",
+  "Kemampuan saya dalam menerapkan disiplin setidaknya sama baiknya dengan kemampuan orang tua pada umumnya.",
+  "Saya menghabiskan terlalu banyak waktu untuk mencoba mendisiplinkan anak dengan cara yang tidak efektif.",
+  "Saya tidak mengalami banyak kesulitan dalam mendisiplinkan anak saya.",
+  "Saya menganggap diri saya sebagai orang tua yang baik sampai saya mulai mengalami banyak kesulitan dalam menerapkan disiplin.",
+  "Saya cukup mampu membantu anak saya mengerjakan tugas sekolah.",
+  "Dalam membantu anak mengerjakan pekerjaan rumah dari sekolah, saya mungkin lebih membantu dibandingkan orang tua lainnya.",
+  "Saya terlibat sebanyak mungkin dalam kegiatan pendidikan anak saya di sekolah.",
+  "Membantu anak saya mengerjakan tugas sekolah sangat membuat saya frustrasi.",
+  "Saya yakin anak saya mengetahui bahwa saya menaruh perhatian terhadap kehidupannya di sekolah.",
+  "Saya belum terlibat dalam pendidikan anak saya sebagaimana yang seharusnya menurut saya.",
+  "Saya mampu membantu anak saya mengatasi permasalahan di sekolah.",
+  "Saya merupakan orang tua yang baik dalam mengatur kesempatan anak untuk bermain bersama teman-temannya.",
+  "Saya merasa belum cukup berusaha memastikan anak saya dapat bersenang-senang.",
+  "Saya merasa puas dengan kemampuan saya menyediakan kegiatan rekreasi bagi anak saya.",
+  "Saya menyadari bahwa saya seharusnya lebih memperhatikan kehidupan sosial anak saya.",
+  "Ketika anak saya ingin bermain bersama temannya, saya berusaha lebih untuk mewujudkannya.",
+  "Saya mampu memastikan anak saya memperoleh beragam pengalaman rekreasi.",
+  "Saya tidak terlibat dalam kegiatan rekreasi anak saya.",
+  "Saya mampu memenuhi harapan saya sendiri dalam memberikan dukungan emosional kepada anak saya.",
+  "Saya yakin bahwa saya merupakan orang tua yang cukup mampu memberikan pengasuhan penuh kasih sayang.",
+  "Saya mengalami kesulitan menunjukkan kasih sayang kepada anak saya.",
+  "Saya menyadari bahwa saya belum cukup hadir secara emosional bagi anak saya.",
+  "Menjadi orang tua yang penuh kasih sayang merupakan hal yang mudah bagi saya.",
+  "Saya berusaha keras untuk mendahulukan kebutuhan emosional anak daripada kebutuhan emosional saya sendiri.",
+  "Saya secara konsisten mendorong anak saya untuk mengungkapkan emosinya.",
+  "Saya merupakan orang tua yang baik dalam menjaga kesehatan fisik anak saya.",
+  "Saya menyadari bahwa saya belum cukup memperhatikan kesehatan anak saya.",
+  "Saya berusaha keras mendorong anak saya untuk menerapkan kebiasaan hidup sehat.",
+  "Saya selalu memastikan anak saya segera mendapatkan penanganan medis ketika diperlukan.",
+  "Saya cenderung kurang memperhatikan kesehatan fisik anak saya.",
+  "Saya kurang mampu merawat anak saya ketika sedang sakit.",
+  "Saya terkadang mengabaikan tanda-tanda awal penyakit pada anak saya dengan harapan bahwa penyakit tersebut akan hilang dengan sendirinya."
+];
+
+const FR_ITEMS = [
+  "Kami fleksibel dalam beradaptasi dengan tantangan baru",
+  "Kami memberikan stabilitas dan kepercayaan untuk mengurangi tekanan bagi anggota keluarga",
+  "Kepemimpinan yang kuat oleh orang tua/pengasuh memberikan pengasuhan yang hangat, bimbingan, dan keamanan",
+  "Kita dapat mengandalkan sesama anggota keluarga untuk saling membantu dalam kesulitan",
+  "Keluarga kami menghormati kebutuhan dan perbedaan individu kami",
+  "Dalam keluarga dekat dan besar kami, kami memiliki panutan dan mentor yang positif",
+  "Kami dapat mengandalkan dukungan teman dan komunitas kami",
+  "Kami memiliki keamanan ekonomi untuk dapat melewati masa-masa sulit",
+  "Keluarga kami menghadapi kesulitan bersama-sama sebagai sebuah tim",
+  "Kami memandang kesusahan dengan situasi kami sebagai hal yang biasa, dapat dimengerti",
+  "Kami mendekati krisis sebagai tantangan yang dapat kami kelola dan kuasai dengan upaya bersama",
+  "Kami mencoba memahami situasi stres dan fokus pada pilihan kami",
+  "Kami tetap berharap dan yakin bahwa kami akan mengatasi kesulitan",
+  "Kami saling mendorong dan membangun kekuatan kami",
+  "Kami menangkap peluang, mengambil tindakan, dan bertahan dalam upaya kami",
+  "Kami fokus pada kemungkinan dan mencoba menerima apa yang tidak dapat kami ubah",
+  "Kami berbagi nilai-nilai penting dan tujuan hidup yang membantu kami mengatasi kesulitan",
+  "Kami memanfaatkan sumber daya spiritual (religius atau non-religius) untuk membantu kami menghadapi dengan baik",
+  "Tantangan kami menginspirasi kreativitas, prioritas yang lebih bermakna, dan ikatan yang lebih kuat",
+  "Kesulitan kami telah meningkatkan belas kasih dan keinginan kami untuk membantu orang lain",
+  "Kami percaya kami dapat belajar dan menjadi lebih kuat dari tantangan yang ada",
+  "Kami dapat mengakses sumber daya komunitas untuk membantu keluarga kami melalui masa-masa sulit",
+  "Kami mencoba mengklarifikasi informasi tentang situasi menekan kami dan pilihan yang ada",
+  "Dalam keluarga kami, kami jelas dan konsisten terhadap apa yang kami katakan dan lakukan",
+  "Kami bisa mengungkapkan pendapat dan jujur dengan satu sama lain",
+  "Kami dapat berbagi perasaan negatif yang sulit (misalnya, kesedihan, kemarahan, ketakutan)",
+  "Kami saling menunjukkan pengertian dan menghindari menyalahkan.",
+  "Kita dapat berbagi perasaan positif, penghargaan, humor, dan kesenangan dan menemukan kelegaan dari kesulitan",
+  "Kami berkolaborasi dalam berdiskusi dan mengambil keputusan, dan kami menangani perselisihan secara adil",
+  "Kami fokus pada tujuan kami dan mengambil langkah untuk mencapainya",
+  "Kami merayakan kesuksesan dan belajar dari kesalahan",
+  "Kami merencanakan dan mempersiapkan masa depan dan mencoba untuk mencegah krisis"
+];
+
+const SKALA = {
+  PWB: ["Sangat Tidak Setuju", "Tidak Setuju", "Setuju", "Sangat Setuju"],
+  PSE: ["Sangat Tidak Setuju", "Tidak Setuju", "Agak Tidak Setuju", "Agak Setuju", "Setuju", "Sangat Setuju"],
+  FR:  ["Sangat Tidak Setuju", "Tidak Setuju", "Netral", "Setuju", "Sangat Setuju"]
+};
+
+const YT=["Ya","Tidak"], YTM=["Ya","Tidak","Tidak mengetahui"];
+const R=(code,label,opts,other)=>({t:"r",code,label,opts,other});
+const N=(code,label,min,max,req=true,help)=>({t:"n",code,label,min,max,req,help});
+const T=(code,label,req=true,long=false)=>({t:"t",code,label,req,long});
+const pad=n=>(n<10?"0":"")+n;
+function scale(pre,title,items,opts,help){
+  const out=[];
+  for(let s=0;s<items.length;s+=9){
+    const e=Math.min(s+9,items.length);
+    out.push({title:title+" (butir "+(s+1)+"-"+e+" dari "+items.length+")",help,fields:items.slice(s,e).map((x,i)=>({t:"g",code:pre+pad(s+i+1),label:(s+i+1)+". "+x,opts}))});
+  }
+  return out;
+}
+const D=[
+ R("SC1","Apakah Bapak/Ibu merupakan ayah atau ibu dari atlet SOIna?",YT),
+ R("SC2","Apakah anak Bapak/Ibu terdaftar resmi dan aktif berlatih di SOIna?",YT),
+ R("SC3","Apakah disabilitas intelektual anak telah dikonfirmasi melalui asesmen SOIna, psikolog, atau dokter?",YTM),
+ R("SC4","Apa tingkat disabilitas intelektual anak berdasarkan hasil asesmen tersebut?",["Ringan","Sedang","Berat","Sangat berat","Tidak mengetahui"]),
+ R("SC5","Apakah Bapak/Ibu tinggal serumah dengan anak tersebut?",YT),
+ R("SC6","Apakah Bapak/Ibu terlibat aktif dalam pengasuhan sehari-hari?",YT),
+ R("SC7","Apakah Bapak/Ibu telah mendampingi latihan olahraga anak di SOIna secara konsisten selama minimal 6 bulan?",YT),
+ R("SC8","Apakah Bapak/Ibu dapat membaca dan memahami kuesioner berbahasa Indonesia?",YT),
+ R("SC9","Apakah orang tua lain dari keluarga Bapak/Ibu sudah mengikuti penelitian ini?",YTM)];
+const PAGES=[
+ {title:"Persetujuan",fields:[R("PERSETUJUAN","Apakah Bapak/Ibu telah membaca lembar informasi penelitian dan bersedia berpartisipasi?",["Ya, saya bersedia","Tidak bersedia"])]},
+ {title:"2.1 Penyaringan calon partisipan",help:"Setiap keluarga hanya diwakili satu orang tua. Jika memiliki lebih dari satu anak atlet yang memenuhi kriteria, pilih satu anak dan gunakan acuan anak tersebut secara konsisten. Peneliti memeriksa kelayakan sebelum melanjutkan.",fields:D},
+ {title:"2.2 Data sosiodemografis",fields:[
+  N("DM1","Usia orang tua (tahun)",18,100),
+  R("DM2","Peran orang tua",["Ayah","Ibu"]),
+  R("DM3","Pendidikan terakhir",["SD/sederajat","SMP/sederajat","SMA/SMK/sederajat","Diploma","S1","S2/S3"],true),
+  R("DM4","Status pekerjaan",["Bekerja","Tidak bekerja","Pensiun"],true),
+  N("DM5","Pendapatan rumah tangga per bulan (Rp)",0,1e10,false,"Isi angka saja tanpa titik/koma. Kosongkan jika tidak bersedia menjawab."),
+  R("DM6","Status perkawinan",["Menikah","Belum menikah","Bercerai","Duda/janda karena pasangan meninggal"]),
+  N("DM7","Jumlah anak dalam keluarga",1,30),
+  N("DM8","Usia anak atlet (tahun)",1,80),
+  R("DM9","Jenis kelamin anak atlet",["Laki-laki","Perempuan"]),
+  T("DM11","Cabang olahraga yang diikuti"),
+  T("DM12","Riwayat prestasi kejuaraan (jika ada)",false,true),
+  N("DM13a","Lama anak bergabung dengan SOIna - tahun",0,80),
+  N("DM13b","Lama anak bergabung dengan SOIna - bulan",0,11),
+  N("DM14","Frekuensi latihan per minggu (kali)",0,14),
+  N("DM15a","Lama keterlibatan aktif dalam pendampingan latihan - tahun",0,80),
+  N("DM15b","Lama keterlibatan aktif dalam pendampingan latihan - bulan",0,11)]},
+ ...scale("PWB","Bagian A - Psychological Well-Being",PWB_ITEMS,SKALA.PWB,"Jawablah berdasarkan keadaan diri dan kehidupan Bapak/Ibu secara keseluruhan. Tidak ada jawaban benar atau salah."),
+ ...scale("PSE","Bagian B - Parental Self-Efficacy",PSE_ITEMS,SKALA.PSE,"Jawablah berdasarkan pengalaman Bapak/Ibu dalam mengasuh anak atlet yang telah dipilih. Tidak ada jawaban benar atau salah."),
+ ...scale("FR","Bagian C - Family Resilience",FR_ITEMS,SKALA.FR,"Jawablah berdasarkan penilaian Bapak/Ibu terhadap keluarga dalam menghadapi kesulitan. Tidak ada jawaban benar atau salah.")
+];
+const CODES=PAGES.flatMap(p=>p.fields.map(f=>f.code));
+const KEY="soina_draft_v1";
+let A={}, idx=0;
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){A=d.a||{};idx=Math.min(d.i||0,PAGES.length-1)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({a:A,i:idx}))}catch(e){}};
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const empty=v=>v===undefined||v===null||String(v).trim()===""||v==="Lainnya:";
+
+function fieldHTML(f){
+  const v=A[f.code], req=f.t==="n"||f.t==="t"?f.req!==false:true;
+  let h=`<div class="q" id="q-${f.code}"><span class="l">${esc(f.label)}${req?"":" <i>(opsional)</i>"}</span>`;
+  if(f.help)h+=`<div class="h">${esc(f.help)}</div>`;
+  if(f.t==="r"||f.t==="g"){
+    h+='<div class="opts">';
+    f.opts.forEach((o,i)=>{const val=f.t==="g"?i+1:o, chk=f.t==="g"?v===i+1:v===o;
+      h+=`<label class="o"><input type="radio" name="${f.code}" value="${esc(val)}" ${f.t==="g"?'data-n="1"':""} ${chk?"checked":""}><span>${esc(o)}</span></label>`});
+    if(f.other){const oth=typeof v==="string"&&v.startsWith("Lainnya:");
+      h+=`<label class="o"><input type="radio" name="${f.code}" value="__other" ${oth?"checked":""}><span>Lainnya:</span></label>`;
+      h+=`<input type="text" data-o="${f.code}" value="${oth?esc(v.slice(8).trim()):""}" placeholder="Sebutkan" style="margin-top:6px">`}
+    h+="</div>";
+  }else if(f.t==="n")h+=`<input type="number" inputmode="decimal" data-c="${f.code}" value="${v??""}">`;
+  else h+=f.long?`<textarea rows="3" data-c="${f.code}">${esc(v??"")}</textarea>`:`<input type="text" data-c="${f.code}" value="${esc(v??"")}">`;
+  return h+'<div class="msg" hidden></div></div>';
+}
+function render(){
+  const p=PAGES[idx], last=idx===PAGES.length-1;
+  $("pb").style.width=((idx+1)/PAGES.length*100)+"%";
+  $("pt").textContent="Halaman "+(idx+1)+" dari "+PAGES.length;
+  $("page").innerHTML=`<h2>${esc(p.title)}</h2>${p.help?`<div class="mu" style="margin-bottom:8px">${esc(p.help)}</div>`:""}`+p.fields.map(fieldHTML).join("")+
+   `<div class="nav" style="margin-top:16px"><button class="sec" id="bk" ${idx?"":"disabled"}>Kembali</button><button id="nx">${last?"Kirim":"Lanjut"}</button></div>`;
+  $("bk").onclick=()=>{idx--;save();render();scrollTo(0,0)};
+  $("nx").onclick=next;
+}
+$("page").addEventListener("input",e=>{
+  const el=e.target;
+  if(el.type==="radio"){
+    A[el.name]=el.value==="__other"?"Lainnya: "+($("page").querySelector(`[data-o="${el.name}"]`).value):(el.dataset.n?Number(el.value):el.value);
+  }else if(el.dataset.o)A[el.dataset.o]="Lainnya: "+el.value;
+  else if(el.dataset.c)A[el.dataset.c]=el.type==="number"&&el.value!==""?Number(el.value):el.value;
+  save();
+});
+function check(){
+  let first=null;
+  PAGES[idx].fields.forEach(f=>{
+    const v=A[f.code], req=f.t==="r"||f.t==="g"||f.req!==false; let m="";
+    if(empty(v)){if(req)m=f.other&&v==="Lainnya:"?"Sebutkan jawaban Anda.":"Wajib diisi."}
+    else if(f.t==="n"&&!(Number.isFinite(v)&&v>=f.min&&v<=f.max))m="Isi angka antara "+f.min+" dan "+f.max+".";
+    const q=$("q-"+f.code); q.classList.toggle("err",!!m);
+    const el=q.querySelector(".msg"); el.hidden=!m; el.textContent=m;
+    if(m&&!first)first=q;
+  });
+  if(first)first.scrollIntoView({behavior:"smooth",block:"center"});
+  return !first;
+}
+function next(){
+  if(!check())return;
+  if(idx===0&&String(A.PERSETUJUAN).startsWith("Tidak"))return done("Terima kasih. Pengisian diakhiri karena Bapak/Ibu tidak bersedia berpartisipasi.");
+  if(idx<PAGES.length-1){idx++;save();render();scrollTo(0,0);return}
+  submit();
+}
+function csv(){
+  const row={timestamp:new Date().toISOString(),...A}, keys=["timestamp",...CODES];
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  return keys.map(q).join(",")+"\n"+keys.map(k=>q(row[k])).join(",");
+}
+function download(){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv()],{type:"text/csv"}));
+  a.download="respons_soina.csv";a.click();
+}
+async function submit(){
+  const btn=$("nx");btn.disabled=true;btn.textContent="Mengirim...";
+  let sent=false;
+  if(ENDPOINT){
+    try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({timestamp:new Date().toISOString(),...A})});sent=true}catch(e){}
+  }
+  if(sent||!ENDPOINT){try{localStorage.removeItem(KEY)}catch(e){}}
+  if(ENDPOINT&&!sent){btn.disabled=false;btn.textContent="Kirim";alert("Gagal mengirim. Periksa koneksi lalu coba lagi.");return}
+  done(sent?"Terima kasih atas waktu dan kesediaan Bapak/Ibu untuk berpartisipasi. Jawaban telah terkirim.":"Terima kasih. Mode uji: ENDPOINT belum diisi, jawaban tidak dikirim ke mana pun. Unduh salinannya di bawah.",!sent);
+}
+function done(text,dl){
+  $("pb").style.width="100%";$("pt").textContent="Selesai";
+  $("page").innerHTML=`<h2>Selesai</h2><p>${esc(text)}</p>`+(dl?'<button id="dl">Unduh jawaban (CSV)</button>':"");
+  if(dl)$("dl").onclick=download;
+}
+render();
+</script>
+</body>
+</html>
